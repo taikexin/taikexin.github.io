@@ -301,6 +301,52 @@ header{padding-top:env(safe-area-inset-top);height:calc(var(--bar) + env(safe-ar
  .intro{top:calc(10% + 20px)}
 }
 @media(min-width:851px) and (max-aspect-ratio:11/10){.sideinfo{top:17%}.sideline{font-size:clamp(18px,2vw,25px)}}
+
+.music{position:relative;width:42px;height:42px;border-radius:50%;color:inherit;isolation:isolate}
+.music svg{width:22px;height:22px;stroke-width:1.85}
+.music .bars{display:none;gap:3px;align-items:center;justify-content:center}
+.music i{height:17px;width:2px;background:currentColor;border-radius:9px;animation:meter 1.25s ease-in-out infinite alternate}
+.music i:first-child{height:9px;animation-delay:-.7s}
+.music i:nth-child(2){height:18px;animation-delay:-.3s}
+.music i:nth-child(3){height:14px;animation-delay:-.95s}
+.music i:nth-child(4){height:12px;animation-delay:-.5s}
+.music[aria-pressed=true] svg{display:none}
+.music[aria-pressed=true] .bars{display:flex;color:#ffe2a0}
+.reading header .music[aria-pressed=true] .bars{color:#925822}
+.music[data-load=yes]:before{content:'';inset:-1px;position:absolute;border-radius:100%;border:1.5px solid transparent;border-top-color:currentColor;animation:orbit 1.2s linear infinite}
+@keyframes orbit{to{rotate:360deg}}
+@keyframes meter{0%{transform:scaleY(.37)}55%{transform:scaleY(1)}100%{transform:scaleY(.55)}}
+nav,.reading nav{gap:12px}
+nav .const{margin-right:9px}
+.pane .music{position:fixed;top:max(17px,env(safe-area-inset-top));left:3vw;z-index:12;color:#fff4d7;background:#071a3194}
+@media (max-width:850px) and (orientation:portrait),(max-width:740px){
+ nav,.reading nav{gap:8px}
+ nav .const{margin-right:1px}
+ .music{width:39px;height:39px}
+ #note{white-space:nowrap;max-width:94%;text-align:center}
+ .pane .music{background:#071a31eb}
+}
+@media (max-width:380px){
+ header{padding-inline:4vw}
+ .brand{font-size:14px;gap:6px;letter-spacing:.09em}
+ .brand svg{width:21px}
+ nav,.reading nav{gap:6px}
+ .const{font-size:13px;gap:4px;letter-spacing:.025em}
+ .music,.circle{width:36px;height:36px}
+ .music svg{width:20px;height:20px}
+ .pane .music{top:max(10px,env(safe-area-inset-top))}
+}
+@media(max-width:319px){
+ .brand svg,.const svg{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .pane .music{top:9px;left:9px}
+}
+@media(hover:hover){.music:hover{border-color:currentColor}}
+@media(prefers-reduced-motion:reduce){.music i,.music:before{animation:none!important}}
+
+.overlay:not([hidden])~#note{visibility:hidden}.music:after{content:"";position:absolute;inset:-3px;border-radius:50%}
+
 </style>
 <!--
 Noto Serif SC · © 2017-2023 Adobe (http://www.adobe.com/).
@@ -401,6 +447,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
+<audio id="score" loop preload="none" playsinline src="snow-letter.mp3" aria-label="原创器乐曲《雪原来信》"></audio>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="mail" viewBox="0 0 32 32"><path d="M3 12L16 3l13 9v15H3zM3 12l13 9 13-9M3 27l9-9m8 0 9 9"/><path fill="currentColor" stroke="none" d="M16 7Q16.5 12 21 12.6Q16.5 13.2 16 17.6Q15.5 13.2 11 12.6Q15.5 12 16 7Z"/></symbol>
 <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0Q17 14 28 16Q17 18 16 32Q15 18 4 16Q15 14 16 0Z"/></symbol>
@@ -426,7 +473,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <header id="bar">
   <a href="#home" class="brand" aria-label="回到信封"><svg><use href="#mail"/></svg><span id="word">年末来信</span><span class="smallYear">2026</span></a>
   <nav><button class="const" data-open="stars"><svg><use href="#map"/></svg>回忆星图</button>
-  <button class="circle" id="size" title="调节字号" aria-label="调节字号">字<sup>+</sup></button>
+  <button type="button" class="music circle" title="播放配乐《雪原来信》" aria-label="播放配乐《雪原来信》" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 20.5V7l13-3v13.5M10 11l13-3"/><ellipse cx="6.6" cy="21" rx="3.4" ry="2.75" fill="currentColor"/><ellipse cx="19.6" cy="18" rx="3.4" ry="2.75" fill="currentColor"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button class="circle" id="size" title="调节字号" aria-label="调节字号">字<sup>+</sup></button>
   <button class="circle" id="weather" title="暂停飘雪" aria-label="暂停飘雪" aria-pressed="true"><svg><use href="#snow"/></svg></button></nav>
   <div id="progress"></div>
 </header>
@@ -477,7 +524,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="recollection"><p></p><p></p></div>
       <div class="turn"><button class="circle prev" aria-label="上一颗星"><svg><use href="#arrow"/></svg></button><div class="dots"></div><button class="circle next" aria-label="下一颗星"><svg><use href="#arrow"/></svg></button></div>
     </div>
-    <button class="close circle" aria-label="关闭星图"><svg><use href="#cross"/></svg></button>
+    <button type="button" class="music circle" title="播放配乐《雪原来信》" aria-label="播放配乐《雪原来信》" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 20.5V7l13-3v13.5M10 11l13-3"/><ellipse cx="6.6" cy="21" rx="3.4" ry="2.75" fill="currentColor"/><ellipse cx="19.6" cy="18" rx="3.4" ry="2.75" fill="currentColor"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button class="close circle" aria-label="关闭星图"><svg><use href="#cross"/></svg></button>
   </section>
   <section class="pane" id="cards" aria-modal="true" role="dialog" aria-label="收藏明信片" hidden>
     <div class="photo" aria-live="polite"><img alt="可保存的冬夜明信片" id="postImg"></div>
@@ -487,7 +534,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <a class="cta" id="download" download="雪的回信.jpg">保存明信片<svg><use href="#arrow"/></svg></a>
       <div class="instruction">手机上也可以长按图片保存</div>
     </div>
-    <button class="circle close" aria-label="关闭明信片"><svg><use href="#cross"/></svg></button>
+    <button type="button" class="music circle" title="播放配乐《雪原来信》" aria-label="播放配乐《雪原来信》" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 20.5V7l13-3v13.5M10 11l13-3"/><ellipse cx="6.6" cy="21" rx="3.4" ry="2.75" fill="currentColor"/><ellipse cx="19.6" cy="18" rx="3.4" ry="2.75" fill="currentColor"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button class="circle close" aria-label="关闭明信片"><svg><use href="#cross"/></svg></button>
   </section>
 </div>
 <canvas id="snowfall" aria-hidden="true"></canvas>
@@ -762,6 +809,71 @@ echo.append(cabin,el('i','hearth'),el('i','ripple'),el('i','ripple lag'));
 echo.setAttribute('role','button');echo.setAttribute('aria-label','哎，月易。我听见了。轻触重现回音');echo.tabIndex=0;
 echo.onclick=()=>{echo.classList.remove('heard');void echo.offsetWidth;echo.classList.add('heard')};
 echo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();echo.click()}};
+
+;(()=>{
+ const music=document.getElementById('score'),controls=Array.from(document.querySelectorAll('.music'));
+ const V=.58, pref='snow-letter-2026-music';
+ let manualOff=false, started=false, background=false, moving=false, ticket=0, fadeTimer, busy=false, wants=false;
+ try {manualOff=localStorage.getItem(pref)==='muted'} catch{}
+ function show(on,wait=false){
+   busy=wait;moving=on;
+   let desc=wait?'取消载入配乐':on?'暂停配乐《雪原来信》':'播放配乐《雪原来信》';
+   controls.forEach(b=>{
+     b.title=desc;b.setAttribute('aria-label',desc);
+     b.setAttribute('aria-pressed',on?'true':'false');
+     b.dataset.load=wait?'yes':'no';
+   });
+ }
+ function fade(to,ms,done){
+   clearInterval(fadeTimer);
+   const start=music.volume,t0=performance.now();
+   if(Math.abs(start-to)<.01||ms===0){try{music.volume=to}catch{}if(done)done();return}
+   fadeTimer=setInterval(()=>{
+     let k=Math.min(1,(performance.now()-t0)/ms);
+     try{music.volume=Math.max(0,Math.min(1,start+(to-start)*Math.sin(k*Math.PI/2)))}catch{}
+     if(k>=1){clearInterval(fadeTimer);if(done)done()}
+   },30)
+ }
+ function on(explicit=false){
+   if(manualOff||document.hidden||busy||moving)return;
+   const token=++ticket;
+   clearInterval(fadeTimer);wants=true;show(false,true);
+   if(music.error)music.load();
+   try{music.volume=started?.015:.26}catch{}
+   const prom=music.play();
+   const played=()=>{
+     if(ticket!==token)return;
+     if(document.hidden){away();return}
+     show(true);fade(V,started?460:980);started=true;
+     if(explicit&&!showing)msg('配乐 · 雪原来信')
+   };
+   const fail=()=>{
+     if(ticket!==token)return;
+     show(false);wants=false;
+     if(!showing)msg('轻触音符，开启配乐')
+   };
+   if(prom&&prom.then)prom.then(played,fail);else played()
+ }
+ function off(instant=false){
+   ++ticket;wants=false;
+   const stopFast=instant||busy||music.paused;
+   show(false);fade(0,stopFast?0:180,()=>music.pause())
+ }
+ function toggle(){
+   manualOff=!!(moving||busy||wants);background=false;
+   try{localStorage.setItem(pref,manualOff?'muted':'enabled')}catch{}
+   if(manualOff){off();if(!showing)msg('配乐已暂停')}else on(true)
+ }
+ controls.forEach(b=>b.addEventListener('click',toggle));
+ ['#read','.down'].forEach(sel=>document.querySelector(sel).addEventListener('click',()=>{if(!manualOff&&!moving&&!busy)on()}));
+ function away(){if(wants||busy||moving){background=!manualOff;off(true)}}
+ function back(){if(!document.hidden&&background&&!manualOff){background=false;on()}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else back()});
+ window.addEventListener('pagehide',away);window.addEventListener('pageshow',back);
+ music.addEventListener('pause',()=>{if(music.paused&&moving){if(document.hidden)background=!manualOff;wants=false;show(false);clearInterval(fadeTimer)}});
+ music.addEventListener('error',()=>{clearInterval(fadeTimer);show(false);wants=false});
+ show(false)
+})();
 </script>
 </body>
 </html>

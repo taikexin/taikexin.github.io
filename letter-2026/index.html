@@ -812,6 +812,7 @@ echo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();echo.clic
 
 ;(()=>{
  const music=document.getElementById('score'),controls=Array.from(document.querySelectorAll('.music'));
+ let initial=true, awaitingTap=false, notified=false;
  const V=.58, pref='snow-letter-2026-music';
  let manualOff=false, started=false, background=false, moving=false, ticket=0, fadeTimer, busy=false, wants=false;
  try {manualOff=localStorage.getItem(pref)==='muted'} catch{}
@@ -839,20 +840,30 @@ echo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();echo.clic
    const token=++ticket;
    clearInterval(fadeTimer);wants=true;show(false,true);
    if(music.error)music.load();
-   try{music.volume=started?.015:.26}catch{}
-   const prom=music.play();
+   try{music.volume=started ? .015 : .22}catch{}
+   initial=false;
    const played=()=>{
      if(ticket!==token)return;
      if(document.hidden){away();return}
-     show(true);fade(V,started?460:980);started=true;
+     awaitingTap=false;
+     show(true);fade(V,started?460:1450);started=true;
+     if($('#note').dataset.audioTip==='1'){ $('#note').style.opacity=0;delete $('#note').dataset.audioTip; }
      if(explicit&&!showing)msg('配乐 · 雪原来信')
    };
-   const fail=()=>{
+   const fail=err=>{
      if(ticket!==token)return;
      show(false);wants=false;
-     if(!showing)msg('轻触音符，开启配乐')
+     awaitingTap=!manualOff;
+     if(!showing&&(!notified||explicit)){
+       notified=true;
+       msg(err?.name==='NotAllowedError'?'轻触画面，开启配乐':'轻触音符，开启配乐');
+       $('#note').dataset.audioTip='1';
+     }
    };
-   if(prom&&prom.then)prom.then(played,fail);else played()
+   try{
+     const prom=music.play();
+     if(prom&&prom.then)prom.then(played,fail);else played()
+   }catch(err){fail(err)}
  }
  function off(instant=false){
    ++ticket;wants=false;
@@ -860,19 +871,27 @@ echo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();echo.clic
    show(false);fade(0,stopFast?0:180,()=>music.pause())
  }
  function toggle(){
-   manualOff=!!(moving||busy||wants);background=false;
+   manualOff=!!(moving||busy||wants);background=false;initial=false;awaitingTap=false;
    try{localStorage.setItem(pref,manualOff?'muted':'enabled')}catch{}
    if(manualOff){off();if(!showing)msg('配乐已暂停')}else on(true)
  }
  controls.forEach(b=>b.addEventListener('click',toggle));
- ['#read','.down'].forEach(sel=>document.querySelector(sel).addEventListener('click',()=>{if(!manualOff&&!moving&&!busy)on()}));
+ function firstGesture(event){
+   if(!awaitingTap||manualOff||document.hidden||busy||moving)return;
+   if(event.target?.closest?.('.music')||event.ctrlKey||event.metaKey||event.altKey)return;
+   if(event.type==='keydown'&&['Escape','Tab','Shift','Control','Alt','Meta'].includes(event.key))return;
+   on()
+ }
+ for(const name of ['click','touchend','keydown'])document.addEventListener(name,firstGesture,{capture:true,passive:true});
+ function arrive(){if(initial&&!manualOff&&!document.hidden)on()}
+ document.addEventListener('WeixinJSBridgeReady',()=>{if((initial||awaitingTap)&&!manualOff)on()},{once:true});
  function away(){if(wants||busy||moving){background=!manualOff;off(true)}}
- function back(){if(!document.hidden&&background&&!manualOff){background=false;on()}}
+ function back(){if(!document.hidden&&background&&!manualOff){background=false;on()}else arrive()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else back()});
  window.addEventListener('pagehide',away);window.addEventListener('pageshow',back);
  music.addEventListener('pause',()=>{if(music.paused&&moving){if(document.hidden)background=!manualOff;wants=false;show(false);clearInterval(fadeTimer)}});
  music.addEventListener('error',()=>{clearInterval(fadeTimer);show(false);wants=false});
- show(false)
+ show(false);arrive()
 })();
 </script>
 </body>
